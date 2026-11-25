@@ -369,6 +369,16 @@ function clearLocalUserData() {
   Object.keys(knownKeys).forEach(function(key) { delete knownKeys[key]; });
 }
 
+// Stoppar synken och väntar in det som redan pågår. Används när kontot ska raderas,
+// så att inget som väntar på att sparas kan skapa upp kontots data igen i molnet.
+async function stopSyncManager() {
+  trainerCode = null;      // doSync() gör inget alls utan trainerCode
+  syncStarted = false;
+  await Promise.all(Object.keys(syncChains).map(function(key) {
+    return syncChains[key].catch(function() {});
+  }));
+}
+
 function readFromFirebase(path, callback) {
   if (!database || !trainerCode) {
     var data = localStorage.getItem(path);

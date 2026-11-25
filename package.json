@@ -1,0 +1,21 @@
+{
+  "name": "petanquetraning-ios",
+  "version": "1.0.0",
+  "private": true,
+  "description": "iOS-skal (Capacitor) för petanquetraning.se",
+  "license": "UNLICENSED",
+  "scripts": {
+    "bygg": "bash scripts/bygg-www.sh",
+    "synka": "npm run bygg && npx cap sync ios",
+    "xcode": "npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.6.2",
+    "@capacitor/filesystem": "^8.1.5",
+    "@capacitor/ios": "^8.6.2",
+    "@capacitor/share": "^8.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.2"
+  }
+}

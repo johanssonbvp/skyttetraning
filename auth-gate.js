@@ -9,6 +9,7 @@
 //   3. När Firebase har startat kontrolleras att inloggningen fortfarande
 //      gäller. Om inte (och vi har nät) skickas besökaren till startsidan.
 //   4. På localhost (vid testning på din egen dator) görs ingen kontroll.
+//      Undantag: i iOS-appen (som också heter localhost) gäller kontrollen.
 
 function ptAuthGate(opts) {
   opts = opts || {};
@@ -16,8 +17,12 @@ function ptAuthGate(opts) {
   var goTo = opts.redirect || function (url) { location.replace(url); };
   var HOME = 'index.html';
 
-  // Lokal testning: ingen kontroll
-  if (host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host === '') return;
+  // iOS-appen (Capacitor) har också adressen "localhost", men där ska kontrollen gälla.
+  var isNative = opts.native !== undefined ? opts.native :
+    !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+
+  // Lokal testning på datorn: ingen kontroll
+  if (!isNative && (host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host === '')) return;
 
   function isOnline() {
     return opts.online !== undefined ? opts.online : navigator.onLine !== false;

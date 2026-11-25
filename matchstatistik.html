@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="sv">
-<head>
+<head><script src="./native-bridge.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Matchstatistik</title>
@@ -2654,7 +2654,7 @@ class MatchApp {
             }
         });
         
-        doc.save(`petanque-${m.name.replace(/[^a-z0-9]/gi,'_')}.pdf`);
+        ptSaveFile(`petanque-${m.name.replace(/[^a-z0-9]/gi,'_')}.pdf`, doc.output('blob'), 'application/pdf');
     }
 
     // ---- EXPORT SINGLE MATCH CSV (from Detail View) ----
@@ -2722,11 +2722,8 @@ class MatchApp {
             }
         });
         
-        const blob = new Blob(['\uFEFF' + csv], {type:'text/csv;charset=utf-8'});
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href=url; a.download=`petanque-${m.name.replace(/[^a-z0-9]/gi,'_')}.csv`; a.click();
-        URL.revokeObjectURL(url);
+        // ptSaveFile (native-bridge.js): nedladdning på webben, delningsmeny i iOS-appen
+        ptSaveFile(`petanque-${m.name.replace(/[^a-z0-9]/gi,'_')}.csv`, '\uFEFF' + csv, 'text/csv;charset=utf-8');
     }
 
     // ---- EXPORT SINGLE MATCH PDF (from Home Screen) ----
@@ -2797,7 +2794,7 @@ class MatchApp {
             }
         });
         
-        doc.save(`petanque-${m.name.replace(/[^a-z0-9]/gi,'_')}.pdf`);
+        ptSaveFile(`petanque-${m.name.replace(/[^a-z0-9]/gi,'_')}.pdf`, doc.output('blob'), 'application/pdf');
     }
 
     // ---- EXPORT SINGLE MATCH CSV (from Home Screen) ----
@@ -2865,11 +2862,8 @@ class MatchApp {
             }
         });
         
-        const blob = new Blob(['\uFEFF' + csv], {type:'text/csv;charset=utf-8'});
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href=url; a.download=`petanque-${m.name.replace(/[^a-z0-9]/gi,'_')}.csv`; a.click();
-        URL.revokeObjectURL(url);
+        // ptSaveFile (native-bridge.js): nedladdning på webben, delningsmeny i iOS-appen
+        ptSaveFile(`petanque-${m.name.replace(/[^a-z0-9]/gi,'_')}.csv`, '\uFEFF' + csv, 'text/csv;charset=utf-8');
     }
 
     // ---- EXPORT ALL MATCHES PDF ----
@@ -2944,7 +2938,7 @@ class MatchApp {
         });
         
         const filename = `match_${m.name || 'export'}_${new Date().toISOString().split('T')[0]}.pdf`;
-        doc.save(filename);
+        ptSaveFile(filename, doc.output('blob'), 'application/pdf');
     }
 
     // ---- EXPORT CSV ----
@@ -3022,12 +3016,9 @@ class MatchApp {
             });
         }
         
-        const blob = new Blob(['\uFEFF' + csv], {type:'text/csv;charset=utf-8;'});
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
         const filename = `match_${m.name || 'export'}_${new Date().toISOString().split('T')[0]}.csv`;
-        a.href=url; a.download=filename; a.click();
-        URL.revokeObjectURL(url);
+        // ptSaveFile (native-bridge.js): nedladdning på webben, delningsmeny i iOS-appen
+        ptSaveFile(filename, '\uFEFF' + csv, 'text/csv;charset=utf-8');
     }
 
 

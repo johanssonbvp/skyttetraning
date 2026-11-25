@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="sv">
-<head><link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<head><script src="./native-bridge.js"></script><link rel="apple-touch-icon" href="./apple-touch-icon.png">
     <link rel="icon" href="petanque-logo.png">
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
@@ -138,7 +138,15 @@ if (window.matchMedia('(display-mode: standalone)').matches) {
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#0A0E27">
   <title>Petanque Träning – Din personliga träningscoach</title>
-  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <!-- Webbpush (OneSignal) laddas bara på webben. I iOS-appen fungerar den inte (kräver Apples egen push, kommer senare) -->
+  <script>
+    if (!window.ptIsNative || !ptIsNative()) {
+      var osScript = document.createElement('script');
+      osScript.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';
+      osScript.defer = true;
+      document.head.appendChild(osScript);
+    }
+  </script>
   <script>
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     OneSignalDeferred.push(async function(OneSignal) {
@@ -2073,14 +2081,9 @@ async function exportAllData() {
     
     // 4. Ladda ner som JSON
     const jsonStr = JSON.stringify(allData, null, 2);
-    const blob = new Blob([jsonStr], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `petanque_backup_${code}_${new Date().toISOString().split('T')[0]}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    
+    // ptSaveFile (native-bridge.js): nedladdning på webben, delningsmeny i iOS-appen
+    await ptSaveFile(`petanque_backup_${code}_${new Date().toISOString().split('T')[0]}.json`, jsonStr, 'application/json');
+
     if (btn) btn.textContent = '💾 Backup all data';
     alert('✅ Backup klar!');
     
@@ -2167,14 +2170,9 @@ async function exportAllData() {
       version: '1.0'
     };
     
-    const blob = new Blob([JSON.stringify(allData, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'petanque_backup_' + code + '_' + new Date().toISOString().split('T')[0] + '.json';
-    a.click();
-    URL.revokeObjectURL(url);
-    
+    // ptSaveFile (native-bridge.js): nedladdning på webben, delningsmeny i iOS-appen
+    await ptSaveFile('petanque_backup_' + code + '_' + new Date().toISOString().split('T')[0] + '.json', JSON.stringify(allData, null, 2), 'application/json');
+
     closeBackupMenu();
     alert('✅ Backup nedladdad!');
   } catch (error) {
@@ -2225,15 +2223,138 @@ async function importAllData(event) {
     <button onclick="document.getElementById('import-file-input').click()" style="width: 100%; padding: 12px; background: transparent; color: #e8ff47; border: 1px solid #1a1f2e; border-radius: 8px; font-weight: 700; cursor: pointer; margin-bottom: 10px;"><svg class="ico" aria-hidden="true"><use href="#i-arrow-up-tray"/></svg><span data-sv="Återställ från backup" data-en="Restore from backup" data-fr="Restaurer la sauvegarde" data-de="Aus Backup wiederherstellen">Återställ från backup</span></button>
     
     <input type="file" id="import-file-input" accept=".json" style="display: none;" onchange="importAllData(event)">
-    
+
+    <!-- Radera konto (krav från Apple för appar med konton). Öppnar bekräftelseruta -->
+    <button id="delete-account-open" onclick="openDeleteAccount()" style="width: 100%; padding: 12px; background: transparent; color: #ff4d4d; border: 1px solid rgba(255,77,77,0.4); border-radius: 8px; font-weight: 700; cursor: pointer; margin-bottom: 10px;"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg><span data-sv="Radera konto" data-en="Delete account" data-fr="Supprimer le compte" data-de="Konto löschen">Radera konto</span></button>
+
     <button onclick="closeBackupMenu()" style="width: 100%; padding: 10px; background: transparent; color: #8a8a9e; border: none; cursor: pointer; margin-top: 10px;" data-sv="Stäng" data-en="Close" data-fr="Fermer" data-de="Schließen">Stäng</button>
   </div>
 </div>
+
+<!-- RADERA KONTO: bekräftelseruta med lösenord -->
+<div id="delete-account-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 10002; align-items: center; justify-content: center;">
+  <div style="background: #0f1419; padding: 30px; border-radius: 12px; border: 1px solid rgba(255,77,77,0.4); max-width: 400px; width: 90%;">
+    <h2 style="color: #ff4d4d; margin-bottom: 12px;"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg><span data-sv="Radera konto" data-en="Delete account" data-fr="Supprimer le compte" data-de="Konto löschen">Radera konto</span></h2>
+    <p style="color: #c8c8d8; font-size: 14px; line-height: 1.5; margin-bottom: 14px;" data-sv="Ditt konto och ALLA dina pass, matcher, spelare och dagboksinlägg raderas för alltid, på alla dina enheter. Det går inte att ångra. Ladda gärna ner en backup först." data-en="Your account and ALL your sessions, matches, players and diary entries will be deleted permanently, on all your devices. This cannot be undone. Consider downloading a backup first." data-fr="Votre compte et TOUTES vos séances, matchs, joueurs et entrées de journal seront supprimés définitivement, sur tous vos appareils. Cette action est irréversible. Pensez à télécharger une sauvegarde avant." data-de="Dein Konto und ALLE deine Einheiten, Spiele, Spieler und Tagebucheinträge werden dauerhaft gelöscht, auf all deinen Geräten. Das kann nicht rückgängig gemacht werden. Lade am besten vorher ein Backup herunter.">Ditt konto och ALLA dina pass, matcher, spelare och dagboksinlägg raderas för alltid, på alla dina enheter. Det går inte att ångra. Ladda gärna ner en backup först.</p>
+    <p style="color: #8a8a9e; font-size: 13px; margin-bottom: 8px;" data-sv="Skriv ditt lösenord för att bekräfta:" data-en="Enter your password to confirm:" data-fr="Saisissez votre mot de passe pour confirmer :" data-de="Gib dein Passwort zur Bestätigung ein:">Skriv ditt lösenord för att bekräfta:</p>
+    <input type="password" id="delete-account-password" placeholder="Lösenord" data-sv-placeholder="Lösenord" data-en-placeholder="Password" data-fr-placeholder="Mot de passe" data-de-placeholder="Passwort" autocomplete="current-password" style="width: 100%; padding: 12px; background: #080810; color: #f0f0f8; border: 1px solid #1a1f2e; border-radius: 8px; font-size: 16px; margin-bottom: 10px;">
+    <p id="delete-account-msg" style="color: #ff4d4d; font-size: 13px; min-height: 18px; margin-bottom: 10px;"></p>
+    <button id="delete-account-confirm" onclick="deleteAccount()" style="width: 100%; padding: 12px; background: linear-gradient(135deg,#8b0000,#ff4d4d); color: #fff; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; margin-bottom: 10px;" data-sv="Radera mitt konto för alltid" data-en="Delete my account permanently" data-fr="Supprimer définitivement mon compte" data-de="Mein Konto dauerhaft löschen">Radera mitt konto för alltid</button>
+    <button id="delete-account-cancel" onclick="closeDeleteAccount()" style="width: 100%; padding: 10px; background: transparent; color: #8a8a9e; border: none; cursor: pointer;" data-sv="Avbryt" data-en="Cancel" data-fr="Annuler" data-de="Abbrechen">Avbryt</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// RADERA KONTO
+// Apple kräver att man kan radera sitt konto i appen. Det här gör, i ordning:
+//   1. Kontrollerar lösenordet (Firebase kräver en ny inloggning för att få radera ett konto)
+//   2. Stoppar synken, så att inget kan skapa upp data igen
+//   3. Raderar all data under coaches/<id> i molnet
+//   4. Raderar själva inloggningskontot
+//   5. Rensar telefonen och laddar om sidan
+// ============================================================
+function delText(sv, en, fr, de) {
+  return langMgr.t({ sv: sv, en: en, fr: fr, de: de });
+}
+
+function openDeleteAccount() {
+  closeBackupMenu();
+  document.getElementById('delete-account-password').value = '';
+  document.getElementById('delete-account-msg').textContent = '';
+  document.getElementById('delete-account-modal').style.display = 'flex';
+}
+
+function closeDeleteAccount() {
+  document.getElementById('delete-account-modal').style.display = 'none';
+}
+
+// Visar ett felmeddelande i rutan och släpper knapparna igen
+function deleteAccountFail(text) {
+  const msg = document.getElementById('delete-account-msg');
+  msg.style.color = '#ff4d4d';
+  msg.textContent = text;
+  document.getElementById('delete-account-confirm').disabled = false;
+  document.getElementById('delete-account-cancel').disabled = false;
+}
+
+async function deleteAccount() {
+  const msg = document.getElementById('delete-account-msg');
+  msg.textContent = '';
+
+  const user = (typeof firebase !== 'undefined' && firebase.auth) ? firebase.auth().currentUser : null;
+  if (!user || !user.email) {
+    deleteAccountFail(delText('Du är inte inloggad.', 'You are not logged in.', 'Vous n\'êtes pas connecté.', 'Du bist nicht angemeldet.'));
+    return;
+  }
+  if (navigator.onLine === false) {
+    deleteAccountFail(delText('Du måste vara online för att radera kontot.', 'You must be online to delete the account.', 'Vous devez être en ligne pour supprimer le compte.', 'Du musst online sein, um das Konto zu löschen.'));
+    return;
+  }
+  const password = document.getElementById('delete-account-password').value;
+  if (!password) {
+    deleteAccountFail(delText('Skriv ditt lösenord.', 'Enter your password.', 'Saisissez votre mot de passe.', 'Gib dein Passwort ein.'));
+    return;
+  }
+
+  document.getElementById('delete-account-confirm').disabled = true;
+  document.getElementById('delete-account-cancel').disabled = true;
+  msg.style.color = '#8a8a9e';   // grå text medan det pågår, röd vid fel
+  msg.textContent = delText('Raderar...', 'Deleting...', 'Suppression...', 'Wird gelöscht...');
+
+  // 1. Kontrollera lösenordet
+  try {
+    const credential = firebase.auth.EmailAuthProvider.credential(user.email, password);
+    await user.reauthenticateWithCredential(credential);
+  } catch (e) {
+    const fel = (e && e.code) || '';
+    if (fel === 'auth/network-request-failed') {
+      deleteAccountFail(delText('Ingen kontakt med servern. Försök igen.', 'Could not reach the server. Try again.', 'Pas de connexion au serveur. Réessayez.', 'Keine Verbindung zum Server. Versuche es erneut.'));
+    } else {
+      deleteAccountFail(delText('Fel lösenord.', 'Wrong password.', 'Mot de passe incorrect.', 'Falsches Passwort.'));
+    }
+    return;
+  }
+
+  // 2-4. Radera data och konto. Något fel här lämnar kontot kvar så att man kan försöka igen
+  let steg = 'data';
+  try {
+    if (typeof stopSyncManager === 'function') await stopSyncManager();
+    await firebase.database().ref('coaches/' + user.uid).remove();
+    steg = 'konto';
+    await user.delete();
+  } catch (e) {
+    console.error('Radering misslyckades (' + steg + '):', e);
+    deleteAccountFail(steg === 'data'
+      ? delText('Kunde inte radera datan. Inget har raderats. Starta om appen och försök igen.', 'Could not delete the data. Nothing was deleted. Restart the app and try again.', 'Impossible de supprimer les données. Rien n\'a été supprimé. Redémarrez l\'application et réessayez.', 'Die Daten konnten nicht gelöscht werden. Es wurde nichts gelöscht. Starte die App neu und versuche es erneut.')
+      : delText('Datan är raderad men kontot kunde inte tas bort. Starta om appen och försök igen.', 'The data was deleted but the account could not be removed. Restart the app and try again.', 'Les données sont supprimées mais le compte n\'a pas pu être supprimé. Redémarrez l\'application et réessayez.', 'Die Daten sind gelöscht, aber das Konto konnte nicht entfernt werden. Starte die App neu und versuche es erneut.'));
+    return;
+  }
+
+  // 5. Rensa telefonen: alla pt_-nycklar utom valt språk
+  try {
+    if (typeof clearLocalUserData === 'function') clearLocalUserData();
+    Object.keys(localStorage).forEach(function (k) {
+      if ((k.indexOf('pt_') === 0 && k !== 'pt_lang') || k === 'trainer-code') localStorage.removeItem(k);
+    });
+  } catch (e) {}
+
+  // Webbpushens koppling till kontot släpps (gör ingenting i appen)
+  try {
+    if (window.OneSignalDeferred) OneSignalDeferred.push(async function (OneSignal) { await OneSignal.logout(); });
+  } catch (e) {}
+
+  alert(delText('Ditt konto och all din data är raderad.', 'Your account and all your data have been deleted.', 'Votre compte et toutes vos données ont été supprimés.', 'Dein Konto und alle deine Daten wurden gelöscht.'));
+  location.reload();
+}
+</script>
+
 <script>
 // ============================================================
 // SERVICE WORKER - Registrering + automatisk uppdatering
 // ============================================================
-if ('serviceWorker' in navigator) {
+// I iOS-appen behövs ingen service worker: filerna ligger redan inbyggda i appen
+if ('serviceWorker' in navigator && !(window.ptIsNative && ptIsNative())) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js')
       .then(reg => {

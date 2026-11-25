@@ -61,6 +61,14 @@
 - Gränser innan siffror visas: `MIN_KAST_PRESS` (12), `MIN_KAST_REC` (10), `MIN_KAST_MOTST` (10). Under gränsen visas "Samlar data"
 - Motståndarprofiler byggs av `buildOpponentProfiles()` (nyckel = namnet med små bokstäver, standardnamnet "Motståndare" hoppas över). Förslag på namn och sammanfattning före match: `refreshOpponentNames`, `updateOpponentHint`
 
+## iOS-appen (Capacitor, under arbete)
+- Webbappen paketeras som iOS-app med Capacitor. Mappen `ios/` är Xcode-projektet, `www/` byggs av `npm run bygg` (kopierar bara appens filer och byter nätadresser mot lokala kopior i `app-bibliotek/`). `npm run synka` bygger och uppdaterar iOS-projektet, `npm run xcode` öppnar Xcode. Redigera aldrig `www/` eller `ios/App/App/public/`, ändra webbfilerna i roten
+- Ny sida eller ny fil som ska med i appen = lägg den i `scripts/bygg-www.sh` (och i `CORE_FILES` i `sw.js` för webben)
+- `native-bridge.js` ska ligga först på varje sida. `ptIsNative()` säger om vi är i appen, `ptSaveFile(namn, data, typ)` sparar/delar filer (använd den i stället för `a.download` och `doc.save`, som inte fungerar i appen). I appen döljs Ko-fi-länkar, stödkortet och installationsknappen automatiskt, och element med klassen `web-only` döljs
+- `auth-gate.js` hoppar över inloggningskravet på `localhost`, utom i appen (som också heter localhost)
+- Google Analytics tas bort ur appen av `scripts/bygg-www.sh` (webben behåller den). Appen är bara för iPhone, stående läge. Underlag för App Store (texter, App Privacy, granskarinfo) finns i `dokumentation/appstore-underlag.md`
+- Push (OneSignal) och service worker laddas inte i appen. Kontoradering i appen och Apples push är ännu inte gjort
+
 ## Viktiga arbetsflöden
 1. Lägg nya filer i `CORE_FILES` i `sw.js` (cache-namnet byts automatiskt per dag, ingen manuell höjning behövs)
 2. Lägg till `data-sv` / `data-en` / `data-fr` / `data-de` på ALLA nya textelement
