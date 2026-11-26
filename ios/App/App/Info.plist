@@ -68,6 +68,8 @@
 	<string>Fotobiblioteket används för att välja bilder till din träningsdagbok. / The photo library is used to choose pictures for your training diary.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>UIUserInterfaceStyle</key>
+	<string>Dark</string>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
 </dict>

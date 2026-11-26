@@ -32,6 +32,32 @@ if (ptIsNative()) {
   (document.head || document.documentElement).appendChild(st);
 }
 
+// Svep från vänsterkanten = gå tillbaka (som i andra iPhone-appar). Bara i appen.
+// Svepet måste börja inom 24 px från vänsterkanten och gå tydligt åt höger.
+function ptGoBack() {
+  var sida = (location.pathname.split('/').pop() || 'index.html');
+  if (sida === 'index.html') return;            // startsidan: ingenstans att gå tillbaka till
+  if (history.length > 1) history.back();
+  else location.href = 'index.html';            // ingen historik (t.ex. efter omdirigering): till startsidan
+}
+window.ptGoBack = ptGoBack;
+
+if (ptIsNative()) {
+  var swipe = null;
+  document.addEventListener('touchstart', function (e) {
+    var t = e.touches[0];
+    swipe = (e.touches.length === 1 && t.clientX <= 24) ? { x: t.clientX, y: t.clientY, tid: Date.now() } : null;
+  }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (!swipe) return;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - swipe.x, dy = Math.abs(t.clientY - swipe.y);
+    var snabb = Date.now() - swipe.tid < 700;
+    swipe = null;
+    if (dx > 70 && dy < 60 && snabb) ptGoBack();
+  }, { passive: true });
+}
+
 // Gör om en Blob till base64-text (behövs för att skriva binära filer, t.ex. PDF)
 function ptBlobToBase64(blob) {
   return new Promise(function (resolve, reject) {
