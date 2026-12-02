@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0a1426">
+  <title>Integritetspolicy / Privacy Policy – Pétanque Live</title>
+  <link rel="icon" href="../petanque-logo.png">
+  <!-- Textsida utan spårning. Typsnitten ligger i mappen fonts (licens: fonts/OFL.txt) -->
+  <style>
+    @font-face { font-family: 'Barlow'; font-weight: 400; font-display: swap; src: url(fonts/barlow-400.woff2) format('woff2'); }
+    @font-face { font-family: 'Barlow'; font-weight: 600; font-display: swap; src: url(fonts/barlow-600.woff2) format('woff2'); }
+    @font-face { font-family: 'Barlow Condensed'; font-weight: 800; font-display: swap; src: url(fonts/barlow-condensed-800.woff2) format('woff2'); }
+    /* Samma färger som presentationssidan och resultatrutan i appen */
+    :root { --natt: #0a1426; --bla: #12294a; --bla2: #2178d4; --gul: #e8ff47; --papper: #eef2f7; --black: #14202f; --skev: 3vw; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body { background: var(--papper); color: var(--black); font: 400 18px/1.65 'Barlow', system-ui, sans-serif; }
+    strong { font-weight: 600; }
+    a { color: var(--bla); text-underline-offset: 3px; overflow-wrap: anywhere; }
+    a:hover { background: var(--gul); color: var(--natt); }
+    :focus-visible { outline: 3px solid var(--bla2); outline-offset: 3px; }
+    .kol { max-width: 1000px; margin: 0 auto; padding: 0 22px; }
+    h1, h2, .logga, .val a { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 800; line-height: 1.05; }
+
+    header { background: linear-gradient(160deg, var(--bla) 0%, var(--natt) 75%); color: #fff; padding: 18px 0 calc(var(--skev) + 28px); clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--skev)), 0 100%); }
+    .topp { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .logga { display: flex; align-items: center; gap: 12px; font-size: 26px; text-transform: uppercase; color: #fff; text-decoration: none; }
+    .logga span { background: #ff2e2e; font-size: 16px; padding: 2px 11px; transform: skewX(-12deg); }
+    header a:not(.logga) { color: var(--gul); }
+    header a:hover, .logga:hover { background: transparent; color: #fff; }
+    .titel { font-size: clamp(36px, 7vw, 68px); text-transform: uppercase; margin-top: 34px; }
+    .val { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+    .val a { background: var(--bla2); text-decoration: none; font-size: 22px; padding: 6px 20px; transform: skewX(-8deg); }
+    header .val a { color: #fff; }
+    header .val a:hover { background: var(--gul); color: var(--natt); }
+
+    /* Innehållsförteckning till vänster, texten till höger */
+    section { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 56px; padding: 44px 22px 56px; scroll-margin-top: 8px; }
+    section + section { border-top: 8px solid var(--bla); }
+    .inneh { align-self: start; position: sticky; top: 18px; max-height: calc(100vh - 36px); overflow: auto; font-size: 16px; line-height: 1.35; }
+    .inneh ul { list-style: none; }
+    .inneh a { display: block; text-decoration: none; padding: 7px 10px; border-left: 3px solid #c6d2e4; }
+    .inneh a:hover { border-color: var(--bla2); }
+    article { max-width: 36em; }
+    article h1 { font-size: clamp(32px, 5vw, 46px); color: var(--bla); margin-bottom: 10px; }
+    article h2 { font-size: 28px; color: var(--bla); margin: 40px 0 10px; scroll-margin-top: 16px; }
+    p { margin: 0 0 .85em; }
+    ul { margin: 0 0 1em; padding-left: 1.2em; }
+    li { margin: .3em 0; }
+    li::marker { color: var(--bla2); }
+    code { font-size: .85em; overflow-wrap: anywhere; background: #dde5f1; padding: 1px 5px; }
+    /* "Kort sagt" visas som rader i en resultattavla */
+    .kort ul { list-style: none; padding: 0; }
+    .kort li { background: var(--bla); color: #fff; border-left: 14px solid var(--bla2); padding: 13px 18px; margin-bottom: 6px; }
+    footer { background: var(--natt); color: #aab8cc; padding: 28px 0 40px; font-size: 16px; }
+    footer a { color: var(--gul); }
+
+    @media (max-width: 800px) {
+      :root { --skev: 6vw; }
+      section { display: block; padding-top: 30px; }
+      .inneh { display: none; }   /* på mobilen börjar texten direkt */
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    @media print { header { clip-path: none; background: none; color: #000; } .val, .inneh, footer { display: none; } section { display: block; } .kort li { background: none; color: #000; } }
+  </style>
+</head>
+<body>
+<header>
+  <div class="kol">
+    <div class="topp"><a class="logga" href="./"><span>Live</span>Pétanque Live</a><a href="villkor.html">Villkor / Terms</a></div>
+    <p class="titel" aria-hidden="true">Integritet <span lang="en">/ Privacy</span></p>
+    <nav class="val" aria-label="Språk / Language"><a href="#sv">Svenska</a><a href="#en" lang="en">English</a></nav>
+  </div>
+</header>
+<main>
+<section id="sv" lang="sv" class="kol">
+<nav class="inneh" aria-label="Innehåll"><ul>
+<li><a href="#sv-1">Ansvarig</a></li>
+<li><a href="#sv-2">Kort sagt</a></li>
+<li><a href="#sv-3">Appen använder YouTubes API-tjänster</a></li>
+<li><a href="#sv-4">Uppgifter från ditt Google-konto</a></li>
+<li><a href="#sv-5">Uppgifter som sparas på telefonen</a></li>
+<li><a href="#sv-6">Kamera, mikrofon och bilder</a></li>
+<li><a href="#sv-7">Bild och ljud</a></li>
+<li><a href="#sv-8">Apple Watch</a></li>
+<li><a href="#sv-9">Fjärrpoäng</a></li>
+<li><a href="#sv-10">Webbsidorna om appen</a></li>
+<li><a href="#sv-11">Varför vi får behandla uppgifterna (GDPR)</a></li>
+<li><a href="#sv-12">Dina rättigheter</a></li>
+<li><a href="#sv-13">Barn</a></li>
+<li><a href="#sv-14">Ändringar</a></li>
+</ul></nav>
+<article>
+<h1>Integritetspolicy för Pétanque Live</h1>
+<p>Senast uppdaterad: 2 december 2026</p>
+<p>Pétanque Live är en iPhone-app (med tillhörande app för Apple Watch) som sänder pétanque-matcher live till YouTube med ställningen inritad i bilden. Policyn gäller appen, räknarsidan för fjärrpoäng och sidorna om appen på petanquetraning.se.</p>
+<h2 id="sv-1">Ansvarig</h2>
+<p>Pär Johansson är personuppgiftsansvarig. Kontakta oss med frågor eller klagomål på <strong>info@petanquetraning.se</strong>.</p>
+<div class="kort"><h2 id="sv-2">Kort sagt</h2>
+<ul>
+<li>Vi säljer inga uppgifter och visar ingen reklam.</li>
+<li>Appen har ingen egen användarregistrering, ingen spårning och ingen analys.</li>
+<li>Bild och ljud skickas direkt från din telefon till YouTube, inte via oss.</li>
+</ul></div>
+<h2 id="sv-3">Appen använder YouTubes API-tjänster</h2>
+<p>Pétanque Live använder YouTube API Services. Genom att använda appen godkänner du <a href="https://www.youtube.com/t/terms">YouTubes användarvillkor</a>. Googles behandling av uppgifter beskrivs i <a href="http://www.google.com/policies/privacy">Googles integritetspolicy</a>.</p>
+<h2 id="sv-4">Uppgifter från ditt Google-konto</h2>
+<p>Loggar du in med Google ber appen om behörigheten att hantera ditt YouTube-konto (<code>https://www.googleapis.com/auth/youtube</code>). Appen använder den bara för att:</p>
+<ul>
+<li>hämta eller skapa den videoström som sändningen skickas till (adress och strömnyckel)</li>
+<li>skapa en livesändning med lagnamnen och datumet som titel och den synlighet du valt, markerad som inte gjord för barn</li>
+<li>koppla sändningen till strömmen</li>
+<li>avsluta sändningen</li>
+</ul>
+<p>Appen läser inte dina videor, kommentarer, prenumerationer eller din e-postadress, och den ändrar eller raderar inget annat på ditt konto.</p>
+<p><strong>Vad som sparas:</strong> en inloggningsnyckel (så att du slipper logga in varje gång) i telefonens nyckelring, och numret på en sändning som ännu inte avslutats. Strömnyckeln som hämtas används under sändningen. Inget av detta skickas till oss.</p>
+<p><strong>Delning:</strong> uppgifterna lämnas inte vidare till någon annan än Google/YouTube. De används inte för reklam, profilering eller träning av AI-modeller, och ingen människa läser dem.</p>
+<p>Pétanque Lives användning och överföring av information från Googles API:er följer <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, inklusive kraven om begränsad användning (Limited Use).</p>
+<p><strong>Ta bort åtkomsten:</strong> tryck <strong>Logga ut</strong> i appens inställningar, så raderas inloggningsnyckeln från telefonen. Du kan dessutom när som helst ta bort appens åtkomst på <a href="https://security.google.com/settings/security/permissions">Googles säkerhetssida</a>. Logga ut innan du raderar appen, eftersom uppgifter i telefonens nyckelring kan finnas kvar efter att en app tagits bort.</p>
+<h2 id="sv-5">Uppgifter som sparas på telefonen</h2>
+<ul>
+<li>Lagnamn, turneringsnamn, ställning och dina inställningar</li>
+<li>En egen strömnyckel, om du klistrat in en (i nyckelringen)</li>
+<li>En egen logga, om du valt en bild</li>
+<li>Kopior av sändningar i Bilder, om du slagit på det</li>
+</ul>
+<p>Detta lämnar inte telefonen genom appen. (Dina egna säkerhetskopior, till exempel iCloud, styrs av dina inställningar hos Apple.)</p>
+<h2 id="sv-6">Kamera, mikrofon och bilder</h2>
+<p>Kameran och mikrofonen används för sändningen. Behörigheten för Bilder används för att spara kopian. En egen logga väljer du själv.</p>
+<h2 id="sv-7">Bild och ljud</h2>
+<p>Sändningen går till YouTube och visas för dem du valt (offentlig, olistad eller privat). Det som syns och hörs kan innehålla personer. Du som sänder ansvarar för att de som filmas har fått veta det och godtar det.</p>
+<h2 id="sv-8">Apple Watch</h2>
+<p>Klockan och telefonen skickar ställningen och knapptryckningar mellan varandra. Inget skickas till oss.</p>
+<h2 id="sv-9">Fjärrpoäng</h2>
+<p>Slår du på fjärrpoäng kan en annan person räkna poäng på en webbsida via en kod. Då lagras <strong>lagnamn, turneringsnamn, ställning, tidpunkter och räknarens knapptryckningar</strong> i en databas hos Google (Firebase) inom EU (Belgien). Utvecklaren kan tekniskt se innehållet.</p>
+<ul>
+<li>Alla som får länken eller QR-koden kan se och ändra ställningen.</li>
+<li>Uppgifterna raderas när du stänger av fjärrpoängen, byter kod eller avslutar sändningen. Stängs appen innan dess ligger de kvar tills du öppnar appen och stänger av funktionen.</li>
+<li>Räknarsidan använder ingen analys. Den hämtar typsnitt och programbibliotek från Google, som då får uppgifter som din IP-adress. Den läser ditt sparade språkval i webbläsaren.</li>
+</ul>
+<p>Skriv inga personnamn som lagnamn om personerna inte vill det.</p>
+<h2 id="sv-10">Webbsidorna om appen</h2>
+<p>Sidorna ligger hos GitHub Pages, som kan logga IP-adresser. Presentationssidan använder Google Analytics, som sparar information (kakor) i din webbläsare, och typsnitt från Google.</p>
+<h2 id="sv-11">Varför vi får behandla uppgifterna (GDPR)</h2>
+<p>Det som behövs för att göra det du ber appen om (inloggning, sändning, fjärrpoäng) behandlas för att leverera tjänsten. Besöksstatistik och driftloggar på webbsidorna bygger på vårt intresse av att förstå och hålla sidorna igång.</p>
+<p>Google och GitHub kan behandla uppgifter utanför EU enligt sina egna villkor.</p>
+<h2 id="sv-12">Dina rättigheter</h2>
+<p>Du kan begära att få veta vad som behandlas, få det rättat eller raderat och invända mot behandlingen. Kontakta info@petanquetraning.se. Du kan också klaga hos Integritetsskyddsmyndigheten (imy.se).</p>
+<h2 id="sv-13">Barn</h2>
+<p>Appen riktar sig inte till barn.</p>
+<h2 id="sv-14">Ändringar</h2>
+<p>Vi uppdaterar policyn när appen ändras. Större ändringar visas i appen eller på den här sidan.</p>
+</article>
+</section>
+<section id="en" lang="en" class="kol">
+<nav class="inneh" aria-label="Contents"><ul>
+<li><a href="#en-1">Controller</a></li>
+<li><a href="#en-2">In short</a></li>
+<li><a href="#en-3">The app uses YouTube API Services</a></li>
+<li><a href="#en-4">Data from your Google account</a></li>
+<li><a href="#en-5">Data stored on your phone</a></li>
+<li><a href="#en-6">Camera, microphone and photos</a></li>
+<li><a href="#en-7">Video and audio</a></li>
+<li><a href="#en-8">Apple Watch</a></li>
+<li><a href="#en-9">Remote scoring</a></li>
+<li><a href="#en-10">The web pages about the app</a></li>
+<li><a href="#en-11">Legal basis (GDPR)</a></li>
+<li><a href="#en-12">Your rights</a></li>
+<li><a href="#en-13">Children</a></li>
+<li><a href="#en-14">Changes</a></li>
+</ul></nav>
+<article>
+<h1>Privacy Policy for Pétanque Live</h1>
+<p>Last updated: 2 December 2026</p>
+<p>Pétanque Live is an iPhone app (with a companion Apple Watch app) that live streams pétanque matches to YouTube with the score drawn into the picture. This policy covers the app, the remote scoring web page and the pages about the app on petanquetraning.se.</p>
+<h2 id="en-1">Controller</h2>
+<p>Pär Johansson is the data controller. Questions or complaints: <strong>info@petanquetraning.se</strong>.</p>
+<div class="kort"><h2 id="en-2">In short</h2>
+<ul>
+<li>We do not sell data and we show no advertising.</li>
+<li>The app has no registration of its own, no tracking and no analytics.</li>
+<li>Video and audio go directly from your phone to YouTube, not through us.</li>
+</ul></div>
+<h2 id="en-3">The app uses YouTube API Services</h2>
+<p>Pétanque Live uses YouTube API Services. By using the app you agree to the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>. Google's handling of data is described in the <a href="http://www.google.com/policies/privacy">Google Privacy Policy</a>.</p>
+<h2 id="en-4">Data from your Google account</h2>
+<p>If you sign in with Google, the app asks for permission to manage your YouTube account (<code>https://www.googleapis.com/auth/youtube</code>). The app uses it only to:</p>
+<ul>
+<li>get or create the video stream the broadcast is sent to (address and stream key)</li>
+<li>create a live broadcast titled with the team names and date, with the visibility you chose, marked as not made for kids</li>
+<li>connect the broadcast to the stream</li>
+<li>end the broadcast</li>
+</ul>
+<p>The app does not read your videos, comments, subscriptions or email address, and it does not change or delete anything else in your account.</p>
+<p><strong>What is stored:</strong> a sign-in token (so you do not have to sign in every time) in the phone's keychain, and the ID of a broadcast that has not yet been ended. The stream key that is retrieved is used during the broadcast. None of this is sent to us.</p>
+<p><strong>Sharing:</strong> the data is not passed on to anyone other than Google/YouTube. It is not used for advertising, profiling or training AI models, and no human reads it.</p>
+<p>Pétanque Live's use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+<p><strong>Removing access:</strong> tap <strong>Logga ut</strong> (Sign out) in the app's settings to delete the sign-in token from the phone. You can also revoke the app's access at any time on the <a href="https://security.google.com/settings/security/permissions">Google security settings page</a>. Sign out before deleting the app, since keychain items may remain after an app is removed.</p>
+<h2 id="en-5">Data stored on your phone</h2>
+<ul>
+<li>Team names, tournament name, score and your settings</li>
+<li>Your own stream key, if you pasted one (in the keychain)</li>
+<li>Your own logo, if you chose a picture</li>
+<li>Copies of broadcasts in Photos, if you turned that on</li>
+</ul>
+<p>The app does not send this off the phone. (Your own backups, such as iCloud, follow your settings with Apple.)</p>
+<h2 id="en-6">Camera, microphone and photos</h2>
+<p>The camera and microphone are used for the broadcast. Photos permission is used to save the copy. You pick your own logo.</p>
+<h2 id="en-7">Video and audio</h2>
+<p>The broadcast goes to YouTube and is shown to the audience you chose (public, unlisted or private). It may include people. As the person broadcasting, you are responsible for making sure that those filmed know about it and accept it.</p>
+<h2 id="en-8">Apple Watch</h2>
+<p>The watch and the phone exchange the score and button presses. Nothing is sent to us.</p>
+<h2 id="en-9">Remote scoring</h2>
+<p>If you turn on remote scoring, another person can keep score on a web page using a code. <strong>Team names, tournament name, score, timestamps and the scorer's button presses</strong> are then stored in a Google (Firebase) database in the EU (Belgium). The developer is technically able to see the contents.</p>
+<ul>
+<li>Anyone who gets the link or QR code can see and change the score.</li>
+<li>The data is deleted when you turn remote scoring off, create a new code or end the broadcast. If the app is closed before that, the data remains until you open the app and turn the feature off.</li>
+<li>The scoring page uses no analytics. It loads fonts and a software library from Google, which then receives data such as your IP address. It reads your saved language choice in the browser.</li>
+</ul>
+<p>Do not use people's names as team names unless they agree.</p>
+<h2 id="en-10">The web pages about the app</h2>
+<p>The pages are hosted on GitHub Pages, which may log IP addresses. The presentation page uses Google Analytics, which stores information (cookies) in your browser, and Google fonts.</p>
+<h2 id="en-11">Legal basis (GDPR)</h2>
+<p>What is needed to do what you ask the app to do (sign-in, broadcasting, remote scoring) is processed to provide the service. Visitor statistics and server logs on the web pages rest on our interest in understanding and running the pages.</p>
+<p>Google and GitHub may process data outside the EU under their own terms.</p>
+<h2 id="en-12">Your rights</h2>
+<p>You may ask what is processed, have it corrected or deleted, and object to processing. Contact info@petanquetraning.se. You can also complain to the Swedish Authority for Privacy Protection (imy.se).</p>
+<h2 id="en-13">Children</h2>
+<p>The app is not directed at children.</p>
+<h2 id="en-14">Changes</h2>
+<p>We update this policy when the app changes. Significant changes are shown in the app or on this page.</p>
+</article>
+</section>
+</main>
+<footer><div class="kol"><p><a href="./">Pétanque Live</a> · <a href="../">petanquetraning.se</a> · <a href="villkor.html">Villkor / Terms</a> · info@petanquetraning.se</p></div></footer>
+</body>
+</html>

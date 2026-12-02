@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0a1426">
+  <meta name="description" content="Pétanque Live är en iPhone-app som sänder pétanque-matcher live till YouTube, med ställningen i bilden. Under utveckling, ännu inte att ladda ned.">
+  <title>Pétanque Live – matchen på YouTube</title>
+  <link rel="icon" href="../petanque-logo.png">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Samma Google Analytics-spårning som övriga sidor -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XT4NB1HR2J"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-XT4NB1HR2J");</script>
+
+  <style>
+    /* Färger från sändningsgrafiken i appen: djupblått, resultatblått och cochonnet-gult. */
+    :root {
+      --natt: #0a1426;
+      --bla: #12294a;
+      --bla2: #2178d4;
+      --ljusbla: #4a9eff;
+      --gul: #e8ff47;
+      --vit: #ffffff;
+      --dov: #aab8cc;
+      --rod: #ff2e2e;
+      --papper: #eef2f7;
+      --skev: 3.2vw;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { font-family: 'Barlow', system-ui, sans-serif; background: var(--natt); color: var(--vit); font-size: 19px; line-height: 1.6; overflow-x: hidden; }
+    h1, h2, h3, .kond { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-style: italic; font-weight: 800; text-transform: uppercase; line-height: .95; }
+    a { color: var(--gul); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+    a:hover { background: var(--gul); color: var(--natt); }
+    :focus-visible { outline: 3px solid var(--gul); outline-offset: 3px; }
+    p + p { margin-top: 1em; }
+    button { font-family: inherit; }
+    .kol { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+    .text { max-width: 34em; }
+
+    header { position: relative; z-index: 3; padding: 16px 0; }
+    header .kol { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .logga { display: flex; align-items: center; gap: 12px; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; text-transform: uppercase; font-size: 26px; }
+    .live { background: var(--rod); color: #fff; font-size: 16px; padding: 2px 12px 2px 10px; display: inline-flex; align-items: center; gap: 7px; transform: skewX(-12deg); }
+    .live::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #fff; animation: blink 1.3s ease-in-out infinite; }
+    @keyframes blink { 50% { opacity: .25; } }
+    header a { font-size: 16px; }
+
+    /* Öppningen: rubrik och en jättelik tavla som visar samma ställning som telefonen */
+    .oppning { position: relative; background: linear-gradient(160deg, var(--bla) 0%, var(--natt) 70%); margin-top: -70px; padding-top: 100px; padding-bottom: calc(var(--skev) + 70px); clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--skev)), 0 100%); }
+    h1 { font-size: clamp(46px, 9.2vw, 112px); max-width: 11em; }
+    h1 em { font-style: inherit; color: var(--gul); }
+    .ingress { font-size: 21px; color: var(--dov); max-width: 31em; margin-top: 22px; }
+    .tavla { margin-top: 36px; max-width: 820px; box-shadow: 0 18px 50px rgba(0,0,0,.5); }
+    .rad { display: flex; align-items: stretch; background: var(--bla); height: clamp(66px, 11vw, 118px); font-family: 'Barlow Condensed', sans-serif; text-transform: uppercase; }
+    .rad .mark { width: clamp(54px, 9vw, 96px); display: flex; align-items: center; justify-content: center; font-style: italic; font-weight: 800; font-size: clamp(22px, 4vw, 40px); color: var(--ljusbla); background: rgba(0,0,0,.18); }
+    .rad .lag { flex: 1; display: flex; align-items: center; padding-left: clamp(12px, 2.4vw, 26px); font-style: italic; font-weight: 800; font-size: clamp(20px, 5.6vw, 62px); letter-spacing: .02em; white-space: nowrap; overflow: hidden; }
+    .rad .poang { width: clamp(78px, 14vw, 150px); display: flex; align-items: center; justify-content: center; background: var(--bla2); font-style: italic; font-weight: 800; font-size: clamp(50px, 9.5vw, 104px); }
+    .poang.hopp, .o-poang.hopp { animation: hopp .6s ease-out; }
+    @keyframes hopp { 0% { transform: scale(1.18); background: var(--gul); color: var(--natt); } 60% { background: var(--gul); color: var(--natt); } 100% { transform: scale(1); background: var(--bla2); color: var(--vit); } }
+    .mitt { background: #060e1c; color: var(--dov); padding: 3px 16px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; letter-spacing: .14em; font-size: clamp(12px, 1.8vw, 16px); text-transform: uppercase; }
+    .mitt b { color: var(--rod); }
+    .demotext { font-size: 16px; color: var(--dov); margin-top: 18px; max-width: 34em; }
+
+    /* Band med snedställda kanter */
+    .band { position: relative; padding: calc(var(--skev) + 50px) 0; margin-top: calc(var(--skev) * -1); clip-path: polygon(0 var(--skev), 100% 0, 100% calc(100% - var(--skev)), 0 100%); }
+    .band h2, .papper h2, .lage h2 { font-size: clamp(40px, 7vw, 76px); margin-bottom: 18px; }
+    .band-gul { background: var(--gul); color: var(--natt); }
+    .band-natt { background: var(--natt); }
+    .band-bla { background: var(--bla); }
+
+    /* Telefonen */
+    .sim-intro { max-width: 36em; margin-bottom: 26px; color: var(--dov); }
+    .verktyg { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+    .vaxel { text-align: left; display: inline-flex; align-items: center; gap: 12px; background: none; border: 0; color: var(--vit); font-size: 17px; font-weight: 600; cursor: pointer; padding: 6px 0; }
+    .vaxel i { position: relative; width: 52px; height: 28px; border-radius: 99px; background: #3c4a60; transition: background .2s; flex: none; }
+    .vaxel i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .2s; }
+    .vaxel[aria-checked="true"] i { background: var(--bla2); }
+    .vaxel[aria-checked="true"] i::after { transform: translateX(24px); }
+    .telefon { background: #05080f; border: 3px solid #2b3a52; border-radius: 34px; padding: 12px; box-shadow: 0 30px 70px rgba(0,0,0,.55); max-width: 980px; }
+    .skarm { position: relative; aspect-ratio: 16/9; border-radius: 24px; overflow: hidden; background: #000; container-type: inline-size; user-select: none; -webkit-user-select: none; }
+    .scen { position: absolute; inset: 0; transform-origin: 50% 60%; transition: transform .35s cubic-bezier(.22,1,.36,1); }
+    .scen svg { width: 100%; height: 100%; display: block; }
+    .paus { position: absolute; inset: 0; z-index: 5; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: linear-gradient(135deg, rgba(10,28,52,.96), rgba(18,41,74,.96)); }
+    .paus.pa { display: flex; }
+    .paus b { font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; text-transform: uppercase; font-size: 5.2cqw; }
+    .paus span { font-size: max(11px, 1.7cqw); color: #bcd0ee; max-width: 40cqw; line-height: 1.4; }
+
+    /* Det tittarna ser: resultatruta uppe till höger och QR-ruta nere till vänster */
+    .o-tavla { position: absolute; z-index: 6; top: 3.2cqw; right: 3cqw; width: 32cqw; font-family: 'Barlow Condensed', sans-serif; text-transform: uppercase; box-shadow: 0 .8cqw 2cqw rgba(0,0,0,.4); opacity: .94; pointer-events: none; }
+    .o-rad { display: flex; align-items: stretch; background: var(--bla); height: 4.6cqw; color: #fff; }
+    .o-rad .m { width: 4.6cqw; display: flex; align-items: center; justify-content: center; font-style: italic; font-weight: 800; font-size: max(8px, 1.8cqw); color: var(--ljusbla); background: rgba(0,0,0,.2); }
+    .o-rad .l { flex: 1; display: flex; align-items: center; padding-left: 1.2cqw; font-style: italic; font-weight: 800; font-size: max(9px, 2.5cqw); letter-spacing: .02em; white-space: nowrap; overflow: hidden; }
+    .o-poang { width: 5.8cqw; display: flex; align-items: center; justify-content: center; background: var(--bla2); font-style: italic; font-weight: 800; font-size: max(12px, 3.5cqw); }
+    .o-mitt { background: #060e1c; color: var(--dov); padding: .1cqw 1cqw; font-weight: 700; letter-spacing: .14em; font-size: max(6px, 1.05cqw); white-space: nowrap; overflow: hidden; }
+    .o-mitt b { color: var(--rod); }
+    .o-qr { position: absolute; z-index: 6; left: 3cqw; bottom: 3cqw; display: flex; align-items: center; gap: 1.2cqw; background: rgba(10,28,52,.88); border-radius: .8cqw; padding: .8cqw 1.4cqw .8cqw .8cqw; pointer-events: none; }
+    .o-qr i { width: 5cqw; aspect-ratio: 1; background: conic-gradient(#0a1c34 25%, #fff 0 50%, #0a1c34 0 75%, #fff 0) 0 0 / 33.3% 33.3%; border: .5cqw solid #fff; flex: none; }
+    .o-qr span { font-size: max(7px, 1.25cqw); font-weight: 600; line-height: 1.25; }
+    .o-qr span small { display: block; color: var(--ljusbla); font-size: inherit; }
+
+    /* Det bara du ser på telefonen */
+    .hud { position: absolute; z-index: 7; }
+    .hud button { cursor: pointer; color: #fff; }
+    .hud-vanster { top: 2.6cqw; left: 2.6cqw; display: flex; align-items: center; gap: 1cqw; }
+    .runt { width: 5.4cqw; height: 5.4cqw; border-radius: 50%; border: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; font-size: 2.4cqw; }
+    .livemark { text-transform: uppercase; display: none; align-items: center; gap: .8cqw; background: var(--rod); color: #fff; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: max(10px, 2cqw); padding: .5cqw 1.8cqw .5cqw 1.3cqw; border-radius: 99px; }
+    .livemark::before { content: ""; width: 1.2cqw; height: 1.2cqw; border-radius: 50%; background: #fff; animation: blink 1.3s ease-in-out infinite; }
+    .hud-mitt { top: 2.6cqw; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: .8cqw; }
+    .pille { display: flex; align-items: center; gap: 1.2cqw; background: rgba(0,0,0,.62); border-radius: 99px; padding: .5cqw 1.6cqw; font-size: max(8px, 1.3cqw); font-weight: 600; white-space: nowrap; }
+    .matare { width: 9cqw; height: 1cqw; background: rgba(255,255,255,.22); border-radius: 9px; overflow: hidden; }
+    .matare i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #34d399, #fcd34d, #fb7185); transition: width .12s; }
+    .status-live { display: none; }
+    .status-live.pa { display: flex; }
+    .zoomrad { display: flex; gap: .6cqw; }
+    .zoomrad button { border: 0; border-radius: 99px; background: rgba(0,0,0,.62); font-size: max(8px, 1.3cqw); font-weight: 700; padding: .5cqw 1.4cqw; }
+    .zoomrad button[aria-pressed="true"], .fokus[aria-pressed="true"] { background: var(--bla2); }
+    .fokus { border: 0; border-radius: 99px; background: rgba(0,0,0,.62); font-size: max(8px, 1.3cqw); font-weight: 700; padding: .5cqw 1.4cqw; }
+    .sida { top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: flex-start; gap: .9cqw; }
+    .sida.v { left: 4.6cqw; }
+    .sida.h { right: 4.6cqw; align-items: flex-start; }
+    .sida .namn { font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 700; text-transform: uppercase; font-size: max(10px, 1.9cqw); text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+    .par { display: flex; gap: 1cqw; }
+    .par button { width: 6.2cqw; height: 6.2cqw; border-radius: 50%; border: .2cqw solid rgba(255,255,255,.4); background: rgba(10,26,48,.9); font-size: 3.2cqw; line-height: 1; font-weight: 600; }
+    .par button.p { background: var(--bla2); border-color: var(--bla2); }
+    .par button:active { transform: scale(.93); }
+    .liten { border: 0; border-radius: 99px; background: rgba(0,0,0,.6); font-size: max(8px, 1.4cqw); font-weight: 600; padding: .6cqw 2cqw; }
+    .hud-botten { bottom: 3cqw; left: 50%; transform: translateX(-50%); display: flex; gap: 2.6cqw; }
+    .hud-botten button { border: 0; border-radius: 99px; font-size: max(10px, 1.7cqw); font-weight: 700; padding: 1.1cqw 3.2cqw; background: rgba(0,0,0,.62); }
+    .hud-botten .start { background: var(--rod); }
+    .hud-botten .start.pa { background: var(--rod); box-shadow: inset 0 0 0 .3cqw #fff; }
+    .hud-botten .pausa.pa { background: #f59e0b; color: #1a1200; }
+    .telefon.bara-tittare .hud { display: none; }
+    .reticle { position: absolute; z-index: 4; left: 50%; top: 66%; width: 9cqw; aspect-ratio: 1; transform: translate(-50%, -50%); border: .3cqw solid rgba(252,211,77,.9); border-radius: 1cqw; pointer-events: none; display: none; }
+    .reticle.pa { display: block; }
+    .toast { min-height: 1.6em; margin-top: 12px; font-size: 16px; color: var(--dov); }
+
+    /* Panel under telefonen på små skärmar, där knapparna i telefonen blir för små */
+    .dack { display: none; margin-top: 18px; gap: 14px; }
+    .dack .lagrad { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .dack .sida { position: static; transform: none; }
+    .dack .par button { width: 56px; height: 56px; font-size: 30px; border-color: rgba(255,255,255,.35); }
+    .dack .namn { font-size: 20px; }
+    .dack .par button:not(.p) { background: #26354d; }
+    .dack .liten { background: #26354d; }
+    .dack .liten { font-size: 15px; padding: 6px 16px; }
+    .dack .zoomrad { display: flex; flex-wrap: wrap; gap: 8px; }
+    .dack .zoomrad button { font-size: 16px; padding: 8px 16px; color: #fff; cursor: pointer; }
+    .dack .botten { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .dack .botten button { border: 0; border-radius: 12px; padding: 14px; font-size: 17px; font-weight: 700; color: #fff; background: #26354d; cursor: pointer; }
+    .dack .botten .start { background: var(--rod); }
+    .dack .botten .pausa.pa { background: #f59e0b; color: #1a1200; }
+    button:disabled { opacity: .35; cursor: default; }
+    @media (max-width: 760px) {
+      .telefon .hud-sidor, .telefon .hud-botten, .telefon .zoomrad { display: none; }
+      .dack { display: grid; }
+      .telefon { border-radius: 22px; padding: 7px; }
+      .skarm { border-radius: 16px; }
+    }
+
+    /* Fem steg, som rader i en resultattavla */
+    .steg { list-style: none; max-width: 760px; margin-top: 26px; }
+    .steg li { display: flex; align-items: stretch; background: var(--natt); color: #fff; margin-bottom: 8px; }
+    .steg .nr { width: clamp(56px, 11vw, 84px); flex: none; display: flex; align-items: center; justify-content: center; background: var(--bla2); font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: clamp(34px, 7vw, 52px); }
+    .steg .inne { padding: 14px 20px; }
+    .steg h3 { font-size: clamp(24px, 4vw, 32px); margin-bottom: 2px; }
+    .steg p { color: var(--dov); font-size: 17px; line-height: 1.45; }
+
+    /* Läsavsnitt på ljus botten */
+    .papper { background: var(--papper); color: #14202f; padding: calc(var(--skev) + 60px) 0 calc(var(--skev) + 40px); margin-top: calc(var(--skev) * -1); clip-path: polygon(0 var(--skev), 100% 0, 100% calc(100% - var(--skev)), 0 100%); }
+    .papper h2 { color: var(--bla); }
+    .papper .text { font-size: 20px; }
+    /* Gula länkar går inte att läsa på ljus botten */
+    .papper a { color: var(--bla); }
+    .papper a:hover { background: var(--bla); color: #fff; }
+
+    /* Status i tre kolumner */
+    .lage { background: var(--natt); padding: 60px 0 40px; }
+    .kolumner { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 10px; }
+    .kolumner > div { padding: 4px 26px 10px; border-left: 3px solid var(--bla2); }
+    .kolumner > div:first-child { border-color: var(--gul); }
+    .kolumner h3 { font-size: 28px; margin-bottom: 10px; }
+    .kolumner ul { list-style: none; }
+    .kolumner li { padding: 7px 0; font-size: 17px; line-height: 1.4; border-bottom: 1px solid rgba(255,255,255,.12); color: #dbe4f0; }
+    .kolumner li:last-child { border-bottom: 0; }
+    .gulremsa { display: inline-block; background: var(--gul); color: var(--natt); padding: 3px 14px; font-weight: 600; transform: skewX(-8deg); }
+    .gulremsa span { display: inline-block; transform: skewX(8deg); }
+    .lage .text { margin-bottom: 36px; }
+    details { border-bottom: 1px solid rgba(255,255,255,.18); padding: 16px 0; max-width: 36em; }
+    details:first-of-type { border-top: 1px solid rgba(255,255,255,.18); }
+    summary { cursor: pointer; font-weight: 600; }
+    details p { color: var(--dov); margin-top: 8px; font-size: 18px; }
+    .fragor h2 { margin: 56px 0 20px; }
+    footer { padding: 40px 0 56px; font-size: 16px; color: var(--dov); }
+
+    @media (max-width: 860px) {
+      .kolumner { grid-template-columns: 1fr; gap: 26px; }
+    }
+    @media (max-width: 640px) {
+      :root { --skev: 7vw; }
+      body { font-size: 18px; }
+      .ingress, .papper .text { font-size: 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .live::before, .livemark::before { animation: none; } .poang.hopp, .o-poang.hopp { animation: none; } .scen { transition: none; } }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="kol">
+    <span class="logga"><span class="live">Live</span>Pétanque Live</span>
+    <a href="#english" lang="en">In English</a>
+    <a href="../">Till petanquetraning.se</a>
+  </div>
+</header>
+
+<main>
+  <div class="oppning">
+    <div class="kol">
+      <h1>Matchen på YouTube, med <em>ställningen</em> i bilden.</h1>
+      <p class="ingress">Pétanque Live är en iPhone-app för klubbar och arrangörer som vill sända matcher på YouTube, utan dator och utan krångel. Appen är under utveckling och går inte att ladda ned än.</p>
+
+      <div class="tavla" aria-live="polite">
+        <div class="rad"><span class="mark">RK</span><span class="lag">Röda Kulorna</span><span class="poang" data-poang="h">0</span></div>
+        <div class="mitt"><b>●</b> <span data-lage>Redo</span> · Seriematch</div>
+        <div class="rad"><span class="mark">BB</span><span class="lag">Blå Boulisterna</span><span class="poang" data-poang="b">0</span></div>
+      </div>
+      <p class="demotext">En påhittad match. Tavlan räknar av sig själv tills du själv trycker i telefonen nedan.</p>
+      <!-- Här kan en riktig bild från en sändning läggas in när den finns -->
+    </div>
+  </div>
+
+  <!-- Telefonen -->
+  <div class="band band-natt" id="telefon">
+    <div class="kol">
+      <h2>Prova appen här</h2>
+      <p class="sim-intro">Så här ser skärmen ut när telefonen står på stativ vid banan. Tryck Starta, ändra poäng, ångra, pausa och zooma. Tavlan ovanför följer med.</p>
+
+      <div class="verktyg">
+        <button class="vaxel" id="vaxel-tittare" role="switch" aria-checked="false"><i></i>Visa bara det tittarna ser på YouTube</button>
+      </div>
+
+      <div class="telefon" id="telefonen">
+        <div class="skarm">
+          <div class="scen" id="scen">
+            <svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-label="Exempelbild från en pétanque-bana i en hall">
+              <defs>
+                <linearGradient id="grus" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f7f6a"/><stop offset=".4" stop-color="#bfae94"/><stop offset="1" stop-color="#d4c4aa"/></linearGradient>
+                <radialGradient id="stal" cx="35%" cy="30%" r="65%"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#cbd5e1"/><stop offset=".75" stop-color="#64748b"/><stop offset="1" stop-color="#1e293b"/></radialGradient>
+                <radialGradient id="brons" cx="35%" cy="30%" r="65%"><stop offset="0" stop-color="#fef3c7"/><stop offset=".35" stop-color="#b49a78"/><stop offset=".75" stop-color="#6b5842"/><stop offset="1" stop-color="#292118"/></radialGradient>
+                <radialGradient id="lillen" cx="35%" cy="30%" r="65%"><stop offset="0" stop-color="#fef08a"/><stop offset=".6" stop-color="#eab308"/><stop offset="1" stop-color="#a16207"/></radialGradient>
+              </defs>
+              <rect width="1280" height="720" fill="url(#grus)"/>
+              <rect width="1280" height="226" fill="#1e293b"/>
+              <rect y="212" width="1280" height="16" fill="#475569"/>
+              <rect x="190" y="30" width="180" height="12" rx="6" fill="#e2e8f0" opacity=".6"/>
+              <rect x="550" y="30" width="180" height="12" rx="6" fill="#e2e8f0" opacity=".6"/>
+              <rect x="910" y="30" width="180" height="12" rx="6" fill="#e2e8f0" opacity=".6"/>
+              <rect x="130" y="80" width="230" height="80" rx="8" fill="#12294a" opacity=".85"/>
+              <text x="245" y="130" text-anchor="middle" fill="#93c5fd" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="24" letter-spacing="2">BOULEHALLEN</text>
+              <rect x="920" y="80" width="230" height="80" rx="8" fill="#12294a" opacity=".85"/>
+              <text x="1035" y="130" text-anchor="middle" fill="#93c5fd" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="24" letter-spacing="2">BANA 1 – 8</text>
+              <line x1="250" y1="228" x2="40" y2="720" stroke="#78350f" stroke-width="8" opacity=".7"/>
+              <line x1="1030" y1="228" x2="1240" y2="720" stroke="#78350f" stroke-width="8" opacity=".7"/>
+              <ellipse cx="626" cy="470" rx="14" ry="6" fill="#000" opacity=".3"/>
+              <ellipse cx="572" cy="502" rx="28" ry="11" fill="#000" opacity=".35"/>
+              <ellipse cx="676" cy="490" rx="26" ry="10" fill="#000" opacity=".35"/>
+              <ellipse cx="720" cy="540" rx="30" ry="12" fill="#000" opacity=".35"/>
+              <ellipse cx="518" cy="450" rx="24" ry="9" fill="#000" opacity=".3"/>
+              <circle cx="626" cy="458" r="11" fill="url(#lillen)"/>
+              <circle cx="572" cy="476" r="26" fill="url(#stal)"/>
+              <path d="M550 470 Q572 477 594 470 M550 480 Q572 487 594 480" fill="none" stroke="#1e293b" stroke-width="1.5" opacity=".6"/>
+              <circle cx="676" cy="465" r="24" fill="url(#brons)"/>
+              <path d="M656 460 Q676 466 696 460 M656 469 Q676 475 696 469" fill="none" stroke="#1c1917" stroke-width="1.5" opacity=".6"/>
+              <circle cx="720" cy="510" r="28" fill="url(#stal)"/>
+              <path d="M696 504 Q720 512 744 504 M696 514 Q720 522 744 514" fill="none" stroke="#1e293b" stroke-width="1.5" opacity=".6"/>
+              <circle cx="518" cy="427" r="22" fill="url(#brons)"/>
+            </svg>
+          </div>
+          <div class="reticle" id="reticle"></div>
+
+          <!-- Pausbild som tittarna ser -->
+          <div class="paus" id="pausbild"><b>Sändningen är pausad</b><span>Ljudet är avstängt. Matchen fortsätter strax.</span></div>
+
+          <!-- Det tittarna ser -->
+          <div class="o-tavla">
+            <div class="o-rad"><span class="m">RK</span><span class="l">Röda Kulorna</span><span class="o-poang" data-poang="h">0</span></div>
+            <div class="o-mitt"><b>●</b> <span data-lage>Redo</span> · Seriematch</div>
+            <div class="o-rad"><span class="m">BB</span><span class="l">Blå Boulisterna</span><span class="o-poang" data-poang="b">0</span></div>
+          </div>
+          <div class="o-qr"><i></i><span>Besök oss<small>petanquetraning.se</small></span></div>
+
+          <!-- Det bara du ser på telefonen -->
+          <div class="hud hud-vanster">
+            <button class="runt" id="kugg" aria-label="Inställningar" type="button">⚙</button>
+            <div class="livemark" id="livemark">Live</div>
+          </div>
+          <div class="hud hud-mitt">
+            <div class="pille"><span>Mikrofon</span><span class="matare"><i id="matare"></i></span></div>
+            <div class="pille status-live" id="telemetri"><span style="color:#34d399">●</span><span>4,1 Mbit/s</span><span id="klocka">0:00</span><span id="kvalitet">720p</span></div>
+            <div class="zoomrad" id="zoomrad">
+              <button type="button" data-zoom="0.85" aria-pressed="false">0,5×</button>
+              <button type="button" data-zoom="1" aria-pressed="true">1×</button>
+              <button type="button" data-zoom="1.35" aria-pressed="false">2×</button>
+              <button type="button" data-zoom="1.85" aria-pressed="false">5×</button>
+              <button type="button" class="fokus" data-akt="fokus" aria-pressed="false">Fokuslås</button>
+            </div>
+          </div>
+          <div class="hud hud-sidor sida v">
+            <span class="namn">Röda Kulorna</span>
+            <div class="par"><button type="button" data-akt="h-" aria-label="Ta bort en poäng för Röda Kulorna">−</button><button type="button" class="p" data-akt="h+" aria-label="Lägg till en poäng för Röda Kulorna">+</button></div>
+            <button type="button" class="liten" data-akt="h-angra">Ångra</button>
+          </div>
+          <div class="hud hud-sidor sida h">
+            <span class="namn">Blå Boulisterna</span>
+            <div class="par"><button type="button" data-akt="b-" aria-label="Ta bort en poäng för Blå Boulisterna">−</button><button type="button" class="p" data-akt="b+" aria-label="Lägg till en poäng för Blå Boulisterna">+</button></div>
+            <button type="button" class="liten" data-akt="b-angra">Ångra</button>
+          </div>
+          <div class="hud hud-botten">
+            <button type="button" class="pausa" data-akt="paus">Paus</button>
+            <button type="button" class="start" data-akt="start">Starta sändning</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Samma knappar under telefonen på små skärmar -->
+      <div class="dack" id="dack">
+        <div class="lagrad">
+          <div class="sida"><span class="namn">Röda Kulorna</span>
+            <div class="par"><button type="button" data-akt="h-" aria-label="Ta bort en poäng för Röda Kulorna">−</button><button type="button" class="p" data-akt="h+" aria-label="Lägg till en poäng för Röda Kulorna">+</button></div>
+            <button type="button" class="liten" data-akt="h-angra">Ångra</button></div>
+          <div class="sida"><span class="namn">Blå Boulisterna</span>
+            <div class="par"><button type="button" data-akt="b-" aria-label="Ta bort en poäng för Blå Boulisterna">−</button><button type="button" class="p" data-akt="b+" aria-label="Lägg till en poäng för Blå Boulisterna">+</button></div>
+            <button type="button" class="liten" data-akt="b-angra">Ångra</button></div>
+        </div>
+        <div class="zoomrad dack-zoom">
+          <button type="button" data-zoom="0.85" aria-pressed="false">0,5×</button>
+          <button type="button" data-zoom="1" aria-pressed="true">1×</button>
+          <button type="button" data-zoom="1.35" aria-pressed="false">2×</button>
+          <button type="button" data-zoom="1.85" aria-pressed="false">5×</button>
+          <button type="button" class="fokus" data-akt="fokus" aria-pressed="false">Fokuslås</button>
+        </div>
+        <div class="botten">
+          <button type="button" class="pausa" data-akt="paus">Paus</button>
+          <button type="button" class="start" data-akt="start">Starta sändning</button>
+        </div>
+      </div>
+      <p class="toast" id="toast" aria-live="polite">Tryck på Starta sändning, ändra poängen och prova sedan Paus och Ångra.</p>
+    </div>
+  </div>
+
+  <!-- Fem steg -->
+  <div class="band band-gul">
+    <div class="kol">
+      <h2>Så här går en match till</h2>
+      <ol class="steg">
+        <li><span class="nr">1</span><div class="inne"><h3>Logga in med Google</h3><p>Du gör det en gång. Appen får då skapa och avsluta sändningar på din YouTube-kanal.</p></div></li>
+        <li><span class="nr">2</span><div class="inne"><h3>Fyll i förstartrutan</h3><p>Lagnamn och turnering. Du väljer om sändningen ska vara privat, olistad eller öppen, 720p eller 1080p, och om en kopia ska sparas.</p></div></li>
+        <li><span class="nr">3</span><div class="inne"><h3>Tryck Starta</h3><p>Appen skapar sändningen på YouTube och kopplar upp sig.</p></div></li>
+        <li><span class="nr">4</span><div class="inne"><h3>Styr ställningen</h3><p>Stora knappar på skärmen, och en Ångra per lag. Tittarna ser nya poäng direkt. Poängen kan också räknas från Apple Watch eller, med fjärrpoäng, från någon annans telefon. Du kan zooma, låsa skärpan, pausa med en pausbild och dela länken.</p></div></li>
+        <li><span class="nr">5</span><div class="inne"><h3>Tryck Avsluta sändning och bekräfta</h3><p>Appen avslutar sändningen på YouTube. Om du vill hamnar hela matchen i Bilder på telefonen.</p></div></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="papper">
+    <div class="kol">
+      <h2>Därför finns appen</h2>
+      <div class="text">
+        <p>Att sända pétanque brukar kräva en dator med sändningsprogram, eller en allmän sändningsapp där ställningen måste ändras på ett omständligt sätt. Det som saknades var ett enkelt sätt att ändra ställningen direkt på telefonen medan matchen pågår.</p>
+        <p>Fokus är ett annat vanligt problem. När någon går förbi framför kameran tappar bilden skärpan på matchen. I Pétanque Live går fokus att låsa.</p>
+        <p>Därför är appen byggd enbart för pétanque. Resultatrutan ritas direkt i telefonen och följer med sändningen, utan extra utrustning. Klubben kan också lägga in sin egen logga i bildens nedre hörn.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="lage">
+    <div class="kol">
+      <h2>Status</h2>
+      <div class="text">
+        <p>Appen är under utveckling och testas i provsändningar. <span class="gulremsa"><span>Den finns inte i App Store</span></span> och går inte att ladda ned än. Inget här är ett löfte om pris eller releasedatum.</p>
+      </div>
+      <div class="kolumner">
+        <div>
+          <h3>Provat och fungerar</h3>
+          <ul>
+            <li>Kamera, zoom och fokuslås</li>
+            <li>Poäng, Ångra och resultatrutan</li>
+            <li>Paus, återanslutning och statusrad</li>
+            <li>Ljudmätare och mikrofonens namn</li>
+            <li>Inloggning med Google</li>
+            <li>En provsändning med stream key</li>
+            <li>Sändning som appen själv skapar och avslutar på YouTube</li>
+            <li>Samma sändning igen efter två minuter utan nät</li>
+            <li>Fråga innan sändningen stoppas och varning efter byte av app</li>
+            <li>Apple Watch-appen på en riktig klocka</li>
+            <li>Fjärrpoäng från en surfplatta</li>
+            <li>Pausbilden sedd på YouTube</li>
+            <li>Fördröjningen sedd från en annan enhet</li>
+            <li>Kopian i Bilder efter en lång match</li>
+            <li>Klockan och fjärrpoängen under en sändning</li>
+            <li>Hänglås och ren vy</li>
+            <li>Vinnarmarkering vid 13 och Ny match</li>
+            <li>Egen logga i bilden</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Byggt, inte provat</h3>
+          <ul>
+            <li>1080p</li>
+            <li>Dela länken</li>
+            <li>Strömsparläget</li>
+            <li>Valbar pausbild</li>
+            <li>Varning om svagt nät</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Nästa steg</h3>
+          <ul>
+            <li>Resten av provsändningens checklista</li>
+            <li>Prova 1080p</li>
+            <li>Prova fjärrpoäng på mobilnät</li>
+            <li>Test i en riktig match</li>
+            <li>Provtestare via TestFlight</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="fragor">
+        <h2>Några frågor</h2>
+        <details><summary>Vad gör appen med mitt Google-konto?</summary><p>Loggar du in får appen behörighet att hantera ditt YouTube-konto. Den använder det bara för att skapa, koppla upp och avsluta dina livesändningar. Du kan när som helst ta bort åtkomsten på <a href="https://security.google.com/settings/security/permissions">Googles säkerhetssida</a>.</p></details>
+        <details><summary>Vad behövs för att sända?</summary><p>En iPhone, ett YouTube-konto med livesändning påslaget och hyfsat nät. För 720p räcker cirka 4 Mbit/s i uppladdning.</p></details>
+        <details><summary>Kan alla se sändningen?</summary><p>Det väljer du själv: privat, olistad (bara den som har länken) eller öppen.</p></details>
+        <details><summary>Samlar appen in några uppgifter om mig?</summary><p>Appen har ingen spårning och ingen reklam. Ställningen och lagnamnen finns på telefonen, utom när du slår på fjärrpoäng: då lagras de tillfälligt i en databas hos Google. Läs <a href="integritet.html">integritetspolicyn</a>.</p></details>
+        <details><summary>Finns den till Android?</summary><p>Nej, just nu bara iPhone, och bara på svenska.</p></details>
+        <details><summary>Vad kommer den att kosta?</summary><p>Det är inte bestämt. Appen är fortfarande under utveckling.</p></details>
+        <details><summary>Hör den ihop med Petanque Träning?</summary><p>Den är ett eget projekt, men görs av samma utvecklare som <a href="../">Petanque Träning</a>, en webbapp för träning.</p></details>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kort beskrivning på engelska (behövs bland annat för Googles granskning) -->
+  <div class="papper" id="english" lang="en">
+    <div class="kol">
+      <h2>In English</h2>
+      <div class="text">
+        <p>Pétanque Live is an iPhone app, with an Apple Watch companion, for live streaming pétanque matches to YouTube with the score drawn into the picture. It is under development and not yet available for download.</p>
+        <p>If you sign in with Google, the app uses YouTube API Services to create a live broadcast on your channel, connect the video stream to it and end it when you are done. It uses the access for nothing else. You can revoke it at any time on the <a href="https://security.google.com/settings/security/permissions">Google security settings page</a>.</p>
+        <p><a href="integritet.html#en">Privacy Policy</a> · <a href="villkor.html#en">Terms of Use</a> · Contact: info@petanquetraning.se</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="kol">
+    <p>Pétanque Live · <a href="../">petanquetraning.se</a> · <a href="integritet.html">Integritetspolicy / Privacy Policy</a> · <a href="villkor.html">Villkor / Terms</a></p>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var ingenRorelse = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var lag = { h: { poang: 0, hist: [] }, b: { poang: 0, hist: [] } };
+    var sim = { live: false, paus: false, start: 0, auto: true };
+    var timer = null, klockTimer = null, matareTimer = null;
+    var telefonen = document.getElementById('telefonen');
+
+    function q(sel) { return document.querySelectorAll(sel); }
+    function visaToast(t) { document.getElementById('toast').textContent = t; }
+
+    // Skriver ut allt som beror på ställningen: poäng, lägestext och vilka knappar som är avstängda
+    function rita(markera) {
+      ['h', 'b'].forEach(function (k) {
+        q('[data-poang="' + k + '"]').forEach(function (e) {
+          if (e.textContent !== String(lag[k].poang)) {
+            e.textContent = lag[k].poang;
+            if (markera === k && !ingenRorelse) { e.classList.remove('hopp'); void e.offsetWidth; e.classList.add('hopp'); }
+          }
+        });
+        q('[data-akt="' + k + '-"]').forEach(function (b) { b.disabled = lag[k].poang <= 0; });
+        q('[data-akt="' + k + '+"]').forEach(function (b) { b.disabled = lag[k].poang >= 13; });
+        q('[data-akt="' + k + '-angra"]').forEach(function (b) { b.disabled = lag[k].hist.length === 0; });
+      });
+      var lage = sim.paus ? 'Paus' : (sim.live ? 'Live' : 'Redo');
+      q('[data-lage]').forEach(function (e) { e.textContent = lage; });
+    }
+    function andra(k, steg) {
+      var l = lag[k], ny = Math.min(13, Math.max(0, l.poang + steg));
+      if (ny === l.poang) return;
+      l.hist.push(l.poang);
+      if (l.hist.length > 10) l.hist.shift();
+      l.poang = ny; rita(steg > 0 ? k : null);
+    }
+    function angra(k) {
+      var l = lag[k];
+      if (!l.hist.length) return;
+      l.poang = l.hist.pop(); rita(null);
+    }
+    function taOver() { sim.auto = false; clearTimeout(timer); }
+
+    function tid(s) { var m = Math.floor(s / 60), r = s % 60; return m + ':' + (r < 10 ? '0' : '') + r; }
+    function startaStopp() {
+      sim.live = !sim.live; sim.paus = false;
+      document.getElementById('livemark').style.display = sim.live ? 'flex' : 'none';
+      document.getElementById('kugg').style.display = sim.live ? 'none' : 'flex';
+      document.getElementById('telemetri').classList.toggle('pa', sim.live);
+      q('[data-akt="start"]').forEach(function (b) { b.textContent = sim.live ? 'Avsluta sändning' : 'Starta sändning'; b.classList.toggle('pa', sim.live); });
+      q('[data-akt="paus"]').forEach(function (b) { b.textContent = 'Paus'; b.classList.remove('pa'); });
+      document.getElementById('pausbild').classList.remove('pa');
+      clearInterval(klockTimer); clearInterval(matareTimer);
+      if (sim.live) {
+        sim.start = Date.now();
+        document.getElementById('klocka').textContent = '0:00';
+        klockTimer = setInterval(function () { document.getElementById('klocka').textContent = tid(Math.floor((Date.now() - sim.start) / 1000)); }, 500);
+        matareTimer = setInterval(function () { document.getElementById('matare').style.width = (sim.paus ? 0 : 20 + Math.random() * 60) + '%'; }, 140);
+        visaToast('Sändningen är igång. Tittarna ser resultatrutan och bilden.');
+      } else {
+        document.getElementById('matare').style.width = '0';
+        visaToast('Sändningen är avslutad.');
+      }
+      rita(null);
+    }
+    function pausa() {
+      if (!sim.live) { visaToast('Starta sändningen först. Pausen finns bara under en sändning.'); return; }
+      sim.paus = !sim.paus;
+      document.getElementById('pausbild').classList.toggle('pa', sim.paus);
+      q('[data-akt="paus"]').forEach(function (b) { b.textContent = sim.paus ? 'Fortsätt' : 'Paus'; b.classList.toggle('pa', sim.paus); });
+      visaToast(sim.paus ? 'Pausbilden visas för tittarna och ljudet är avstängt.' : 'Sändningen fortsätter.');
+      rita(null);
+    }
+
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-akt]');
+      if (!b) return;
+      var a = b.getAttribute('data-akt');
+      taOver();
+      if (a === 'h+') andra('h', 1);
+      else if (a === 'h-') andra('h', -1);
+      else if (a === 'b+') andra('b', 1);
+      else if (a === 'b-') andra('b', -1);
+      else if (a === 'h-angra') angra('h');
+      else if (a === 'b-angra') angra('b');
+      else if (a === 'start') startaStopp();
+      else if (a === 'paus') pausa();
+      else if (a === 'fokus') { /* hanteras nedan */ }
+    });
+    document.getElementById('kugg').addEventListener('click', function () { visaToast('Här finns inställningarna: lagnamn, turnering, Google-inloggning och reservnyckel. De visas inte under en sändning.'); });
+
+    // Zoom och fokuslås (knapparna finns både i telefonen och under den på små skärmar)
+    document.addEventListener('click', function (e) {
+      var z = e.target.closest('[data-zoom]');
+      if (z) {
+        var varde = z.getAttribute('data-zoom');
+        q('[data-zoom]').forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-zoom') === varde ? 'true' : 'false'); });
+        document.getElementById('scen').style.transform = 'scale(' + varde + ')';
+        return;
+      }
+      var f = e.target.closest('[data-akt="fokus"]');
+      if (f) {
+        var p = f.getAttribute('aria-pressed') !== 'true';
+        q('[data-akt="fokus"]').forEach(function (x) { x.setAttribute('aria-pressed', p ? 'true' : 'false'); });
+        document.getElementById('reticle').classList.toggle('pa', p);
+        visaToast(p ? 'Fokus, ljus och vitbalans är låsta, så bilden byter inte skärpa när någon går förbi.' : 'Fokuslåset är av.');
+      }
+    });
+
+    // Visa bara det tittarna ser
+    var v = document.getElementById('vaxel-tittare');
+    v.addEventListener('click', function () {
+      var p = v.getAttribute('aria-checked') !== 'true';
+      v.setAttribute('aria-checked', p ? 'true' : 'false');
+      telefonen.classList.toggle('bara-tittare', p);
+      visaToast(p ? 'Så här ser tittarna på YouTube: bara kamerabilden, resultatrutan och QR-rutan.' : 'Så här ser du skärmen på telefonen, med knapparna.');
+    });
+
+    // Tavlan räknar upp en påhittad match tills man tar över: ett lag gör 1–3 poäng åt gången
+    function nastaOmgang() {
+      if (!sim.auto) return;
+      var k = Math.random() < 0.5 ? 'h' : 'b';
+      var steg = 1 + Math.floor(Math.random() * 3);
+      for (var i = 0; i < steg; i++) andra(k, 1);
+      if (lag.h.poang >= 13 || lag.b.poang >= 13) {
+        timer = setTimeout(function () {
+          if (!sim.auto) return;
+          ['h', 'b'].forEach(function (x) { lag[x].poang = 0; lag[x].hist = []; });
+          rita(null);
+          timer = setTimeout(nastaOmgang, 1400);
+        }, 3200);
+      } else {
+        timer = setTimeout(nastaOmgang, 1800 + Math.random() * 1200);
+      }
+    }
+    rita(null);
+    if (!ingenRorelse) timer = setTimeout(nastaOmgang, 1200);
+    else { lag.h.poang = 7; lag.b.poang = 5; rita(null); }
+  })();
+</script>
+</body>
+</html>
