@@ -173,6 +173,9 @@
     .papper { background: var(--papper); color: #14202f; padding: calc(var(--skev) + 60px) 0 calc(var(--skev) + 40px); margin-top: calc(var(--skev) * -1); clip-path: polygon(0 var(--skev), 100% 0, 100% calc(100% - var(--skev)), 0 100%); }
     .papper h2 { color: var(--bla); }
     .papper .text { font-size: 20px; }
+    /* Gula länkar går inte att läsa på ljus botten */
+    .papper a { color: var(--bla); }
+    .papper a:hover { background: var(--bla); color: #fff; }
 
     /* Status i tre kolumner */
     .lage { background: var(--natt); padding: 60px 0 40px; }
@@ -209,6 +212,7 @@
 <header>
   <div class="kol">
     <span class="logga"><span class="live">Live</span>Pétanque Live</span>
+    <a href="#english" lang="en">In English</a>
     <a href="../">Till petanquetraning.se</a>
   </div>
 </header>
@@ -356,8 +360,8 @@
         <li><span class="nr">1</span><div class="inne"><h3>Logga in med Google</h3><p>Du gör det en gång. Appen får då skapa och avsluta sändningar på din YouTube-kanal.</p></div></li>
         <li><span class="nr">2</span><div class="inne"><h3>Fyll i förstartrutan</h3><p>Lagnamn och turnering. Du väljer om sändningen ska vara privat, olistad eller öppen, 720p eller 1080p, och om en kopia ska sparas.</p></div></li>
         <li><span class="nr">3</span><div class="inne"><h3>Tryck Starta</h3><p>Appen skapar sändningen på YouTube och kopplar upp sig.</p></div></li>
-        <li><span class="nr">4</span><div class="inne"><h3>Styr ställningen</h3><p>Stora knappar på skärmen, och en Ångra per lag. Tittarna ser nya poäng direkt. Du kan också zooma, låsa skärpan och pausa med en pausbild.</p></div></li>
-        <li><span class="nr">5</span><div class="inne"><h3>Tryck Stoppa och bekräfta</h3><p>Appen avslutar sändningen på YouTube. Om du vill hamnar hela matchen i Bilder på telefonen.</p></div></li>
+        <li><span class="nr">4</span><div class="inne"><h3>Styr ställningen</h3><p>Stora knappar på skärmen, och en Ångra per lag. Tittarna ser nya poäng direkt. Poängen kan också räknas från Apple Watch eller, med fjärrpoäng, från någon annans telefon. Du kan zooma, låsa skärpan, pausa med en pausbild och dela länken.</p></div></li>
+        <li><span class="nr">5</span><div class="inne"><h3>Tryck Avsluta sändning och bekräfta</h3><p>Appen avslutar sändningen på YouTube. Om du vill hamnar hela matchen i Bilder på telefonen.</p></div></li>
       </ol>
     </div>
   </div>
@@ -392,16 +396,25 @@
             <li>Sändning som appen själv skapar och avslutar på YouTube</li>
             <li>Samma sändning igen efter två minuter utan nät</li>
             <li>Fråga innan sändningen stoppas och varning efter byte av app</li>
+            <li>Apple Watch-appen på en riktig klocka</li>
+            <li>Fjärrpoäng från en surfplatta</li>
+            <li>Pausbilden sedd på YouTube</li>
+            <li>Fördröjningen sedd från en annan enhet</li>
+            <li>Kopian i Bilder efter en lång match</li>
+            <li>Klockan och fjärrpoängen under en sändning</li>
+            <li>Hänglås och ren vy</li>
+            <li>Vinnarmarkering vid 13 och Ny match</li>
+            <li>Egen logga i bilden</li>
           </ul>
         </div>
         <div>
           <h3>Byggt, inte provat</h3>
           <ul>
-            <li>Pausbilden sedd på YouTube</li>
-            <li>Fördröjningen sedd från en annan enhet</li>
-            <li>Kopian i Bilder efter en lång match</li>
             <li>1080p</li>
-            <li>Apple Watch-styrningen</li>
+            <li>Dela länken</li>
+            <li>Strömsparläget</li>
+            <li>Valbar pausbild</li>
+            <li>Varning om svagt nät</li>
           </ul>
         </div>
         <div>
@@ -409,7 +422,7 @@
           <ul>
             <li>Resten av provsändningens checklista</li>
             <li>Prova 1080p</li>
-            <li>Prova klockan</li>
+            <li>Prova fjärrpoäng på mobilnät</li>
             <li>Test i en riktig match</li>
             <li>Provtestare via TestFlight</li>
           </ul>
@@ -418,12 +431,25 @@
 
       <div class="fragor">
         <h2>Några frågor</h2>
+        <details><summary>Vad gör appen med mitt Google-konto?</summary><p>Loggar du in får appen behörighet att hantera ditt YouTube-konto. Den använder det bara för att skapa, koppla upp och avsluta dina livesändningar. Du kan när som helst ta bort åtkomsten på <a href="https://security.google.com/settings/security/permissions">Googles säkerhetssida</a>.</p></details>
         <details><summary>Vad behövs för att sända?</summary><p>En iPhone, ett YouTube-konto med livesändning påslaget och hyfsat nät. För 720p räcker cirka 4 Mbit/s i uppladdning.</p></details>
         <details><summary>Kan alla se sändningen?</summary><p>Det väljer du själv: privat, olistad (bara den som har länken) eller öppen.</p></details>
-        <details><summary>Samlar appen in några uppgifter om mig?</summary><p>Nej. Ställningen och lagnamnen finns bara på telefonen, och inloggningen sparas i telefonens Keychain. Appen ber bara om tillstånd till kamera, mikrofon och att lägga till filer i Bilder.</p></details>
+        <details><summary>Samlar appen in några uppgifter om mig?</summary><p>Appen har ingen spårning och ingen reklam. Ställningen och lagnamnen finns på telefonen, utom när du slår på fjärrpoäng: då lagras de tillfälligt i en databas hos Google. Läs <a href="integritet.html">integritetspolicyn</a>.</p></details>
         <details><summary>Finns den till Android?</summary><p>Nej, just nu bara iPhone, och bara på svenska.</p></details>
         <details><summary>Vad kommer den att kosta?</summary><p>Det är inte bestämt. Appen är fortfarande under utveckling.</p></details>
         <details><summary>Hör den ihop med Petanque Träning?</summary><p>Den är ett eget projekt, men görs av samma utvecklare som <a href="../">Petanque Träning</a>, en webbapp för träning.</p></details>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kort beskrivning på engelska (behövs bland annat för Googles granskning) -->
+  <div class="papper" id="english" lang="en">
+    <div class="kol">
+      <h2>In English</h2>
+      <div class="text">
+        <p>Pétanque Live is an iPhone app, with an Apple Watch companion, for live streaming pétanque matches to YouTube with the score drawn into the picture. It is under development and not yet available for download.</p>
+        <p>If you sign in with Google, the app uses YouTube API Services to create a live broadcast on your channel, connect the video stream to it and end it when you are done. It uses the access for nothing else. You can revoke it at any time on the <a href="https://security.google.com/settings/security/permissions">Google security settings page</a>.</p>
+        <p><a href="integritet.html#en">Privacy Policy</a> · <a href="villkor.html#en">Terms of Use</a> · Contact: info@petanquetraning.se</p>
       </div>
     </div>
   </div>
@@ -431,7 +457,7 @@
 
 <footer>
   <div class="kol">
-    <p>Pétanque Live · <a href="../">petanquetraning.se</a> · <a href="../integritetspolicy.html">Integritetspolicy</a></p>
+    <p>Pétanque Live · <a href="../">petanquetraning.se</a> · <a href="integritet.html">Integritetspolicy / Privacy Policy</a> · <a href="villkor.html">Villkor / Terms</a></p>
   </div>
 </footer>
 
@@ -482,7 +508,7 @@
       document.getElementById('livemark').style.display = sim.live ? 'flex' : 'none';
       document.getElementById('kugg').style.display = sim.live ? 'none' : 'flex';
       document.getElementById('telemetri').classList.toggle('pa', sim.live);
-      q('[data-akt="start"]').forEach(function (b) { b.textContent = sim.live ? 'Stoppa' : 'Starta sändning'; b.classList.toggle('pa', sim.live); });
+      q('[data-akt="start"]').forEach(function (b) { b.textContent = sim.live ? 'Avsluta sändning' : 'Starta sändning'; b.classList.toggle('pa', sim.live); });
       q('[data-akt="paus"]').forEach(function (b) { b.textContent = 'Paus'; b.classList.remove('pa'); });
       document.getElementById('pausbild').classList.remove('pa');
       clearInterval(klockTimer); clearInterval(matareTimer);
