@@ -67,7 +67,10 @@
 - `native-bridge.js` ska ligga först på varje sida. `ptIsNative()` säger om vi är i appen, `ptSaveFile(namn, data, typ)` sparar/delar filer (använd den i stället för `a.download` och `doc.save`, som inte fungerar i appen). I appen döljs Ko-fi-länkar, stödkortet och installationsknappen automatiskt, och element med klassen `web-only` döljs
 - `auth-gate.js` hoppar över inloggningskravet på `localhost`, utom i appen (som också heter localhost)
 - Google Analytics tas bort ur appen av `scripts/bygg-www.sh` (webben behåller den). Appen är bara för iPhone, stående läge. Underlag för App Store (texter, App Privacy, granskarinfo) finns i `dokumentation/appstore-underlag.md`
-- Push (OneSignal) och service worker laddas inte i appen. Kontoradering i appen och Apples push är ännu inte gjort
+- Push (OneSignal) och service worker laddas inte i appen. Apples push är ännu inte gjord (planerad till version 2)
+- Radera konto finns under Datahantering på startsidan (`deleteAccount` i index.html, `stopSyncManager` i sync-manager.js): lösenordet kontrolleras, synken stoppas, `coaches/<id>` raderas, sedan kontot. Provkört med ett testkonto mot riktiga Firebase 2026-12-03 och det fungerade (testa bara med testkonton)
+- Firebase-nyckeln "seriehanterare" måste tillåta `capacitor://localhost/*` i Google Cloud, annars ger inloggning i appen "Något gick fel" (tillagt av Pär 2026-11-25). Ändra aldrig nycklar själv
+- `contentInset: "always"` i `capacitor.config.json` håller innehållet under statusfältet, och `Info.plist` tvingar mörkt läge. Svep från vänsterkanten går tillbaka (`ptGoBack` i native-bridge.js)
 
 ## Viktiga arbetsflöden
 1. Lägg nya filer i `CORE_FILES` i `sw.js` (cache-namnet byts automatiskt per dag, ingen manuell höjning behövs)
