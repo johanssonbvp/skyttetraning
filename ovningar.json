@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "uppdaterad": "2026-12-18",
+  "ovningar": [
+    {
+      "id": "precision",
+      "modul": "Läggträning",
+      "namn": "Precisionsmål",
+      "kort": "Lägg så nära cochonneten du kan. Godkänt inom 30 cm.",
+      "beskrivning": "Lägg boulen så nära cochonneten som möjligt. Mät avståndet efter kastet och markera Godkänd om det är inom 30 cm, annars Underkänd.",
+      "lank": "https://petanquetraning.se/laggtraning.html"
+    },
+    {
+      "id": "zones",
+      "modul": "Läggträning",
+      "namn": "Avståndszoner",
+      "kort": "Appen slumpar nära, mitt eller långt före varje kast.",
+      "beskrivning": "Appen slumpar en zon (nära/mitt/långt) innan varje kast. Försök lägga boulen i den zonen och markera om du lyckades.",
+      "lank": "https://petanquetraning.se/laggtraning.html"
+    },
+    {
+      "id": "serie",
+      "modul": "Läggträning",
+      "namn": "3-boulerserie",
+      "kort": "Tre klot i rad mot samma cochonnet. Hur många godkända?",
+      "beskrivning": "Lägg tre boules i rad mot samma cochonnet. Markera varje kast som godkänt eller underkänt och se hur många av tre som blev godkända.",
+      "lank": "https://petanquetraning.se/laggtraning.html"
+    },
+    {
+      "id": "corridor",
+      "modul": "Läggträning",
+      "namn": "Riktningskorridor",
+      "kort": "Lägg inom en 40 cm bred korridor rakt framför dig.",
+      "beskrivning": "Markera en korridor rakt framför dig, ca 40 cm bred, t.ex. med två pinnar eller linjer. Godkänd = boulen landar inom korridoren, oavsett avstånd till cochonneten.",
+      "lank": "https://petanquetraning.se/laggtraning.html"
+    },
+    {
+      "id": "ladder",
+      "modul": "Läggträning",
+      "namn": "Avståndsstegen",
+      "kort": "6 till 10 meter, tre kast på varje avstånd.",
+      "beskrivning": "Appen kör automatiskt igenom 6, 7, 8, 9 och 10 meter, tre kast på varje avstånd. Godkänd = inom 30 cm från cochonneten. Bra för att se vilka avstånd du behöver träna mer på.",
+      "lank": "https://petanquetraning.se/laggtraning.html"
+    },
+    {
+      "id": "landingzone",
+      "modul": "Läggträning",
+      "namn": "Landningszon",
+      "kort": "Markera en zon och lägg tre klot mot den.",
+      "beskrivning": "Markera en zon på planen, t.ex. med en ring eller pinnar, på valfritt avstånd. Lägg tre boules mot zonen (inte mot cochonneten) och räkna hur många som landar innanför.",
+      "lank": "https://petanquetraning.se/laggtraning.html"
+    },
+    {
+      "id": "skytte-6",
+      "modul": "Skjutträning",
+      "namn": "Skjutträning 6 m",
+      "kort": "Skjut en serie på 6 m och följ din träffprocent.",
+      "beskrivning": "Öppna Skjutträning, välj 6 m och skjut en serie. Följ träffprocent och effektivitet per avstånd i statistiken.",
+      "lank": "https://petanquetraning.se/skjuttraning.html"
+    },
+    {
+      "id": "skytte-7",
+      "modul": "Skjutträning",
+      "namn": "Skjutträning 7 m",
+      "kort": "Skjut en serie på 7 m och följ din träffprocent.",
+      "beskrivning": "Öppna Skjutträning, välj 7 m och skjut en serie. Följ träffprocent och effektivitet per avstånd i statistiken.",
+      "lank": "https://petanquetraning.se/skjuttraning.html"
+    },
+    {
+      "id": "skytte-8",
+      "modul": "Skjutträning",
+      "namn": "Skjutträning 8 m",
+      "kort": "Skjut en serie på 8 m och följ din träffprocent.",
+      "beskrivning": "Öppna Skjutträning, välj 8 m och skjut en serie. Följ träffprocent och effektivitet per avstånd i statistiken.",
+      "lank": "https://petanquetraning.se/skjuttraning.html"
+    },
+    {
+      "id": "skytte-9",
+      "modul": "Skjutträning",
+      "namn": "Skjutträning 9 m",
+      "kort": "Skjut en serie på 9 m och följ din träffprocent.",
+      "beskrivning": "Öppna Skjutträning, välj 9 m och skjut en serie. Följ träffprocent och effektivitet per avstånd i statistiken.",
+      "lank": "https://petanquetraning.se/skjuttraning.html"
+    }
+  ],
+  "tips": [
+    { "namn": "Axlar & armar", "kort": "Rulla axlarna och gör stora armcirklar åt båda hållen.", "lank": "https://petanquetraning.se/uppvarmning.html" },
+    { "namn": "Handleder & fingrar", "kort": "Cirkla handlederna, sträck fingrarna, knyt och öppna.", "lank": "https://petanquetraning.se/uppvarmning.html" },
+    { "namn": "Nacke & rygg", "kort": "Vrid långsamt huvudet och sedan överkroppen åt sidorna.", "lank": "https://petanquetraning.se/uppvarmning.html" },
+    { "namn": "Ben & balans", "kort": "Några lätta knäböj, sedan 10 sekunder på varje ben.", "lank": "https://petanquetraning.se/uppvarmning.html" },
+    { "namn": "Kaströrelse utan klot", "kort": "Mjuka pendelrörelser med kastarmen, utan klot.", "lank": "https://petanquetraning.se/uppvarmning.html" },
+    { "namn": "5 klot på kort håll", "kort": "5 lugna klot mot ett mål på 6 m. Fokus på rörelsen.", "lank": "https://petanquetraning.se/uppvarmning.html" },
+    { "namn": "5 klot på normalt håll", "kort": "5 klot mot ett mål på 8 m. Behåll rytmen.", "lank": "https://petanquetraning.se/uppvarmning.html" }
+  ]
+}
